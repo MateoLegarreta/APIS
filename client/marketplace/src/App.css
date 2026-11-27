@@ -1480,6 +1480,70 @@ textarea:focus {
 }
 
 /* ===========================================================
+   CARTEL DE MAYORIA DE EDAD
+   =========================================================== */
+.edad-fondo {
+  position: fixed;
+  inset: 0;
+  /* Por encima de la barra de navegacion (z-index 10) */
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background-color: rgba(21, 42, 31, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.edad-caja {
+  width: min(100%, 460px);
+  background-color: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-grande);
+  padding: 2.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.edad-marca {
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--verde);
+}
+
+
+.edad-etiqueta {
+  margin: 0.35rem 0 1.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cobre-hondo);
+}
+
+.edad-caja h2 {
+  margin-bottom: 0.75rem;
+}
+
+.edad-texto {
+  color: var(--tinta-suave);
+  max-width: 34ch;
+  margin: 0 auto 1.75rem;
+}
+
+.edad-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.edad-acciones .boton {
+  min-width: 150px;
+}
+
+/* ===========================================================
    MENSAJES
    =========================================================== */
 .mensaje-error {

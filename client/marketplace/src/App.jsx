@@ -14,6 +14,7 @@ import NotFound from './views/NotFound'
 import RutaProtegida from './components/RutaProtegida'
 import Footer from './components/Footer'
 import RutaAdmin from './components/RutaAdmin'
+import VerificacionEdad from './components/VerificacionEdad'
 import Products from './views/admin/Products'
 import Categories from './views/admin/Categories'
 import Sales from './views/admin/Sales'
@@ -24,7 +25,9 @@ import Users from './views/admin/Users'
 // La barra de navegacion y el pie van fuera de Routes, asi se ven siempre
 function App() {
   return (
-    <>                                               
+    <>
+      {/* Cartel de mayoria de edad: tapa todo hasta que la persona responda */}
+      <VerificacionEdad />
       <Navigation />
       <main className="contenido">
       <Routes>
