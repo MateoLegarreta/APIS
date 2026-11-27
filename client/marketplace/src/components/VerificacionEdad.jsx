@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 // se mantiene aunque se recargue la pagina o se cierre el navegador
 const CLAVE = 'la-bodega-mayor-de-edad'
 
-// Cartel de mayoria de edad, como el de las paginas de bebidas alcoholicas.
 // Tapa todo hasta que la persona confirme que es mayor; si dice que no,
 // se le muestra un aviso y no puede seguir navegando
 function VerificacionEdad() {
