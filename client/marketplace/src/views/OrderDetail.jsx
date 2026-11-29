@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useParams, useLocation } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchOrderById } from '../redux/orderSlice'
 import Foto from '../components/Foto'
@@ -10,11 +10,7 @@ import { ENVIO } from '../utils/envio'
 // no el actual del producto
 function OrderDetail() {
     const { id } = useParams();
-    const location = useLocation();
     const dispatch = useDispatch();
-
-    // Cart.jsx manda este flag al terminar el checkout, para mostrar el cartel de exito
-    const recienCreado = location.state?.recienCreado === true;
 
     // El pedido casi siempre ya esta en el store: en "mis pedidos", en las
     // ventas (si es el admin) o como detalle (recien comprado). Solo si no
@@ -48,8 +44,6 @@ function OrderDetail() {
             <p className="breadcrumb">
                 <Link to="/pedidos">Mis pedidos</Link> / Pedido #{pedido.id}
             </p>
-
-            {recienCreado && <p className="mensaje-ok">¡Compra confirmada! Gracias por tu pedido.</p>}
 
             <h1 className="titulo-seccion">Pedido #{pedido.id}</h1>
             <p className="subtitulo-seccion">{new Date(pedido.date).toLocaleString('es-AR')}</p>

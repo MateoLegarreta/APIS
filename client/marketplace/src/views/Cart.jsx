@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import Foto from '../components/Foto'
 import { fetchCart, updateCartItem, removeCartItem, clearCart } from '../redux/cartSlice'
 import { precio } from '../utils/precio'
+import { toast } from 'react-toastify'
 
 // Carrito del usuario logueado. El carrito vive en el backend, y en el front se
 // guarda en el store: cada accion es un pedido y la respuesta trae el carrito
@@ -12,10 +13,6 @@ function Cart() {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const { items, total, loading, error, cargado } = useSelector((state) => state.cart);
-
-    // Error de una accion (cambiar cantidad, quitar, vaciar). Va aparte de "error"
-    // para que, si falla una accion, el carrito siga a la vista
-    const [errorAccion, setErrorAccion] = useState('');
 
     // Mientras hay un pedido en curso se deshabilitan los botones,
     // asi no se mandan dos pedidos seguidos por un doble click
@@ -28,15 +25,16 @@ function Cart() {
         }
     }, [dispatch])
 
-    // Las acciones del carrito hacen lo mismo: despachar, esperar y manejar
-    // el error. El slice ya guarda el carrito nuevo, aca solo va lo de pantalla.
-    // Los mensajes de error (409 = sin stock, etc.) ya vienen traducidos del slice
-    function ejecutar(accion) {
-        setErrorAccion('');
+    // Las acciones del carrito hacen lo mismo: despachar, esperar y avisar con un
+    // toast. El slice ya guarda el carrito nuevo, aca solo va lo de pantalla.
+    // Los mensajes de error (409 = sin stock, etc.) ya vienen traducidos del slice.
+    // mensajeOk es opcional: cambiar la cantidad no avisa porque el numero ya cambia a la vista
+    function ejecutar(accion, mensajeOk) {
         setOcupado(true);
         dispatch(accion)
             .unwrap()
-            .catch(error => setErrorAccion(error.message))
+            .then(() => { if (mensajeOk) toast.success(mensajeOk) })
+            .catch(error => toast.error(error.message))
             .finally(() => setOcupado(false));
     }
 
@@ -48,13 +46,13 @@ function Cart() {
 
     // Saca una linea del carrito
     function quitarProducto(productId) {
-        ejecutar(removeCartItem(productId));
+        ejecutar(removeCartItem(productId), 'Producto quitado del carrito');
     }
 
     // Borra todas las lineas de una
     function vaciarCarrito() {
         if (!window.confirm('¿Seguro que queres vaciar el carrito?')) return;
-        ejecutar(clearCart());
+        ejecutar(clearCart(), 'Carrito vaciado');
     }
 
  
@@ -75,8 +73,6 @@ function Cart() {
     return (
         <>
             <h1 className="carrito-titulo">Mi carrito</h1>
-
-            {errorAccion && <p className="mensaje-error">{errorAccion}</p>}
 
             <div className="carrito">
 

@@ -5,6 +5,7 @@ import { logout } from '../redux/userSlice'
 import { fetchCart } from '../redux/cartSlice'
 import { fetchCategories } from '../redux/categorySlice'
 import { IconoBuscar, IconoCarrito, IconoUsuario } from './Iconos'
+import { toast } from 'react-toastify'
 
 // Barra de navegacion en dos pisos: arriba la marca, el buscador y la cuenta;
 // abajo las categorias. Queda fija arriba al scrollear (position: sticky)
@@ -53,6 +54,7 @@ function Navigation() {
   function handleLogout() {
     dispatch(logout())
     navigate('/login')
+    toast.info('Sesión cerrada')
   }
 
   return (

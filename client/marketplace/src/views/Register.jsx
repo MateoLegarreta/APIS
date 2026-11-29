@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Navigate, Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { register, limpiarError } from '../redux/userSlice'
+import { toast } from 'react-toastify'
 
 function Register() {
     const [name, setName] = useState('');
@@ -10,13 +11,8 @@ function Register() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [address, setAddress] = useState('');
-    // Error de validacion del formulario (antes de mandar nada)
-    const [errorForm, setErrorForm] = useState('');
     const dispatch = useDispatch();
     const logueado = useSelector((state) => state.user.token !== null);
-    // Error que devolvio el back (por ejemplo, email repetido)
-    const errorAuth = useSelector((state) => state.user.error);
-    const error = errorForm || errorAuth;
 
     // Si vino desde el login con una pagina a la que volver, se la respeta
     const location = useLocation();
@@ -29,10 +25,8 @@ function Register() {
     // Manda los datos al backend. Si sale bien, el backend devuelve un token
     // y el usuario queda con la sesion iniciada, igual que en el login
     function handleRegister() {
-        setErrorForm('');
-
         if (!name.trim() || !surname.trim() || !nickname.trim() || !email.trim() || !password || !address.trim()) {
-            setErrorForm('Completá todos los campos');
+            toast.error('Completá todos los campos');
             return;
         }
 
@@ -44,6 +38,8 @@ function Register() {
             password,
             address: address.trim()
         }))
+            .unwrap()
+            .catch(error => toast.error(error.message))
     }
 
     // Con sesion iniciada no se muestra el formulario
@@ -57,7 +53,6 @@ function Register() {
         <>
             <h1 className="titulo-seccion">Registrarse</h1>
             <form className="form-caja" onSubmit={(e) => e.preventDefault()}>
-                {error && <p className="mensaje-error">{error}</p>}
                 
                 <input value={name}
                        type="text"

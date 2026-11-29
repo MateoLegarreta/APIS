@@ -4,6 +4,7 @@ import Foto from './Foto'
 import { IconoCarrito, IconoCheck } from './Iconos'
 import { useAgregarAlCarrito } from '../hooks/useAgregarAlCarrito'
 import { precio } from '../utils/precio'
+import { toast } from 'react-toastify'
 
 // Recibe el producto entero en un solo prop. Con seis datos distintos, una
 // lista de props sueltos se vuelve larga y hay que repetirla en el catalogo
@@ -14,22 +15,21 @@ const CardProduct = ({ producto }) => {
 
     // 'listo' muestra un check un momento despues de agregar
     const [estado, setEstado] = useState('')
-    const [error, setError] = useState('')
 
     // Agrega una unidad sin tener que entrar al detalle.
     // Si no hay sesion, el hook manda al login
     function handleAgregar() {
-        setError('')
         setEstado('agregando')
         agregar(producto.id, 1)
             .then((agregado) => {
                 if (!agregado) return
+                toast.success('Producto agregado al carrito')
                 setEstado('listo')
                 setTimeout(() => setEstado(''), 1500)
             })
             .catch((fallo) => {
                 setEstado('')
-                setError(fallo.message)
+                toast.error(fallo.message)
             })
     }
 
@@ -69,7 +69,6 @@ const CardProduct = ({ producto }) => {
                 </button>
             </div>
 
-            {error && <p className="mensaje-error card-error">{error}</p>}
         </article>
     )
 }

@@ -19,6 +19,7 @@ import Products from './views/admin/Products'
 import Categories from './views/admin/Categories'
 import Sales from './views/admin/Sales'
 import Users from './views/admin/Users'
+import { ToastContainer } from 'react-toastify'
 
 
 // Mapa de la aplicacion: a cada direccion le corresponde una pantalla.
@@ -52,6 +53,8 @@ function App() {
       </Routes>
       </main>
       <Footer />
+      {/* Dibuja las notificaciones (toast) de toda la app. Va dentro de BrowserRouter para poder usar <Link> en un toast */}
+      <ToastContainer position="top-right" autoClose={3000} />
     </>                                              
   )
 }

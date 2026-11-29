@@ -5,6 +5,7 @@ import { fetchCategories } from '../../redux/categorySlice'
 import MenuAdmin from '../../components/MenuAdmin'
 // Se importa con otro nombre porque "precio" ya es el estado del campo del formulario
 import { precio as formatoPrecio } from '../../utils/precio'
+import { toast } from 'react-toastify'
 
 // ABM de productos del panel de admin: alta, modificacion y baja logica,
 // con subida de foto. El mismo formulario sirve para crear y para editar
@@ -12,10 +13,8 @@ function Products() {
     const dispatch = useDispatch()
     const { adminItems: productos, adminLoading: cargando, adminError } = useSelector((state) => state.products)
     const { items: categorias, cargado: categoriasCargadas } = useSelector((state) => state.categories)
-    // Error de una accion (baja, reactivar). El de la lista viene del slice
-    const [errorAccion, setErrorAccion] = useState('')
-    const error = errorAccion || adminError
-    const [mensajeOk, setMensajeOk] = useState('')
+    // Error al cargar la lista (el de las acciones sale como toast)
+    const error = adminError
 
     const [mostrarForm, setMostrarForm] = useState(false)
     const [guardando, setGuardando] = useState(false)
@@ -42,7 +41,6 @@ function Products() {
     // La lista que se administra. Se vuelve a pedir cada vez que se cambia entre
     // activos y dados de baja
     useEffect(() => {
-        setErrorAccion('')
         dispatch(fetchAdminProducts(verInactivos))
     }, [verInactivos, dispatch])
 
@@ -76,7 +74,6 @@ function Products() {
         setCategoriaId(producto.category.id)
         setArchivo(null)
         setErrorForm('')
-        setMensajeOk('')
         setMostrarForm(true)
         setImagenActual(producto.imageId)
     }
@@ -85,7 +82,6 @@ function Products() {
     // manda el producto: POST si es nuevo, PUT si se esta editando.
     // Tambien actualiza la lista en pantalla con lo que devuelve el back
     function handleGuardar() {
-        setMensajeOk('')
         if (!nombre.trim() || !descripcion.trim() || !precio || !stock || !categoriaId) {
             setErrorForm('Completa todos los campos')
             return
@@ -108,11 +104,11 @@ function Products() {
         }))
             .unwrap()
             .then(() => {
-                setMensajeOk(editandoId ? 'Producto actualizado con éxito' : 'Producto agregado con éxito')
+                toast.success(editandoId ? 'Producto actualizado con éxito' : 'Producto agregado con éxito')
                 setMostrarForm(false)
                 limpiarFormulario()
             })
-            .catch(error => setErrorForm(error.message))
+            .catch(error => toast.error(error.message))
             .finally(() => setGuardando(false))
     }
 
@@ -122,20 +118,16 @@ function Products() {
         setMostrarForm(false)
         limpiarFormulario()
         setErrorForm('')
-        setMensajeOk('')
     }
 
     // Baja y reactivacion son el mismo PUT cambiando "active".
     // No hay DELETE: los pedidos ya hechos apuntan al producto y borrarlo
     // romperia el historial de compras. El slice saca el producto de la lista
     function cambiarEstado(producto, active, mensaje) {
-        setMensajeOk('')
-        setErrorAccion('')
-
         dispatch(changeProductStatus({ producto, active }))
             .unwrap()
-            .then(() => setMensajeOk(mensaje))
-            .catch(error => setErrorAccion(error.message))
+            .then(() => toast.success(mensaje))
+            .catch(error => toast.error(error.message))
     }
 
     function handleReactivar(producto) {
@@ -164,7 +156,6 @@ return (
                 )}
             </div>
         </div>
-        {mensajeOk && <p className="mensaje-ok">{mensajeOk}</p>}
         {error && <p className="mensaje-error">{error}</p>}
         {mostrarForm && (
             <form className="form-caja" onSubmit={(e) => e.preventDefault()}>

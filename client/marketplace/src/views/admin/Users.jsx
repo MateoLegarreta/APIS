@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUsers, changeUserStatus } from "../../redux/userSlice";
 import MenuAdmin from "../../components/MenuAdmin";
+import { toast } from "react-toastify";
 
 // Listado de usuarios. No hay alta: los usuarios se crean desde el registro.
 // GET /users devuelve todos, activos y dados de baja, asi que van en una sola
@@ -9,9 +10,6 @@ import MenuAdmin from "../../components/MenuAdmin";
 function Users() {
     const dispatch = useDispatch()
     const { lista: usuarios, listaLoading: cargando, listaError: error } = useSelector((state) => state.user)
-    const [mensajeOk, setMensajeOk] = useState('')
-    // Error al dar de baja o reactivar. Va aparte para que la tabla siga a la vista
-    const [errorAccion, setErrorAccion] = useState('')
 
     useEffect(() => {
         dispatch(fetchUsers())
@@ -25,13 +23,10 @@ function Users() {
 
         if (!window.confirm('Seguro queres ' + accion + ' a ' + usuario.email + '?')) return
 
-        setMensajeOk('')
-        setErrorAccion('')
-
         dispatch(changeUserStatus(usuario))
             .unwrap()
-            .then(() => setMensajeOk(dandoDeBaja ? 'Usuario dado de baja' : 'Usuario reactivado'))
-            .catch(error => setErrorAccion(error.message))
+            .then(() => toast.success(dandoDeBaja ? 'Usuario dado de baja' : 'Usuario reactivado'))
+            .catch(error => toast.error(error.message))
     }
 
     if (cargando && usuarios.length === 0) return <p>Cargando usuarios...</p>
@@ -42,9 +37,6 @@ function Users() {
         <>
             <MenuAdmin />
             <h1 className="titulo-seccion">Usuarios</h1>
-
-            {mensajeOk && <p className="mensaje-ok">{mensajeOk}</p>}
-            {errorAccion && <p className="mensaje-error">{errorAccion}</p>}
 
             <table className="tabla">
                 <thead>

@@ -5,6 +5,7 @@ import { checkout } from '../redux/cartSlice'
 import { fetchPerfil } from '../redux/userSlice'
 import { precio } from '../utils/precio'
 import { RETIRO, ENVIO, COSTO_ENVIO } from '../utils/envio'
+import { toast } from 'react-toastify'
 
 // Tarjetas de prueba "guardadas" del usuario. Son numeros de prueba que no
 // sirven para pagar de verdad: el pago es simbolico
@@ -18,7 +19,6 @@ function Pago() {
     const dispatch = useDispatch()
     const {items, total, cargado} = useSelector((state) => state.cart)
 
-    const [error, setError] = useState('')
     const [ocupado, setOcupado] = useState(false)
 
     const [titular, setTitular] = useState('')
@@ -48,7 +48,6 @@ function Pago() {
     const totalFinal = total + costoEnvio
 
     function confirmarCompra() {
-          setError('')
           setOcupado(true)
           dispatch(checkout({
               deliveryMethod: entrega,
@@ -56,10 +55,11 @@ function Pago() {
           }))
               .unwrap()
               .then(pedido => {
-                  navigate('/pedidos/' + pedido.id, { state: { recienCreado: true } })
+                  toast.success('¡Compra confirmada! Gracias por tu pedido.')
+                  navigate('/pedidos/' + pedido.id)
               })
               .catch(error => {
-                  setError(error.message)
+                  toast.error(error.message)
                   setOcupado(false)
               })
       }
@@ -82,12 +82,12 @@ function Pago() {
 
     function handlePagar(){
         if (entrega === ENVIO && direccion.trim() === '') {
-            setError('Completá la dirección de envío')
+            toast.error('Completá la dirección de envío')
             return
         }
         const errorTarjeta = validarTarjeta()
         if(errorTarjeta){
-            setError(errorTarjeta)
+            toast.error(errorTarjeta)
             return
         }
         confirmarCompra()
@@ -97,7 +97,6 @@ function Pago() {
     // Al elegir "otra" se vacian para que el usuario escriba la suya
     function elegirTarjeta(id) {
         setElegida(id)
-        setError('')
         const tarjeta = TARJETAS.find((t) => t.id === id)
 
         setTitular(tarjeta ? tarjeta.titular : '')
@@ -129,7 +128,6 @@ function Pago() {
                   <span>Envío</span>
                   <span>{costoEnvio === 0 ? 'Gratis' : precio(costoEnvio)}</span>
               </div>
-              {error && <p className="mensaje-error">{error}</p>}
 
               <p className="pago-seccion">Entrega</p>
               <div className="tarjetas">

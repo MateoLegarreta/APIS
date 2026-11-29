@@ -2,15 +2,14 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchAdminCategories, saveCategory, changeCategoryStatus } from '../../redux/categorySlice'
 import MenuAdmin from '../../components/MenuAdmin'
+import { toast } from 'react-toastify'
 
 // ABM de categorias. Es el mismo patron que Products.jsx pero con un solo campo (description)
 function Categories() {
     const dispatch = useDispatch()
     const { adminItems: categorias, adminLoading: cargando, adminError } = useSelector((state) => state.categories)
-    // Error de una accion (baja, reactivar). El de la lista viene del slice
-    const [errorAccion, setErrorAccion] = useState('')
-    const error = errorAccion || adminError
-    const [mensajeOk, setMensajeOk] = useState('')
+    // Error al cargar la lista (el de las acciones sale como toast)
+    const error = adminError
 
     const [mostrarForm, setMostrarForm] = useState(false)
     const [guardando, setGuardando] = useState(false)
@@ -25,7 +24,6 @@ function Categories() {
     // La lista que se administra. Se vuelve a pedir cada vez que se cambia entre
     // activas y dadas de baja
     useEffect(() => {
-        setErrorAccion('')
         dispatch(fetchAdminCategories(verInactivas))
     }, [verInactivas, dispatch])
 
@@ -38,14 +36,12 @@ function Categories() {
         setEditandoId(categoria.id)
         setDescripcion(categoria.description)
         setErrorForm('')
-        setMensajeOk('')
         setMostrarForm(true)
     }
 
     // Alta y edicion comparten el formulario; si hay editandoId es una edicion (PUT).
     // Los mensajes de error (400 = descripcion repetida, etc.) vienen del slice
     function handleGuardar() {
-        setMensajeOk('')
         if (!descripcion.trim()) {
             setErrorForm('Completa la descripcion')
             return
@@ -56,11 +52,11 @@ function Categories() {
         dispatch(saveCategory({ id: editandoId, description: descripcion.trim() }))
             .unwrap()
             .then(() => {
-                setMensajeOk(editandoId ? 'Categoria actualizada con exito' : 'Categoria agregada con exito')
+                toast.success(editandoId ? 'Categoria actualizada con exito' : 'Categoria agregada con exito')
                 setMostrarForm(false)
                 limpiarFormulario()
             })
-            .catch(error => setErrorForm(error.message))
+            .catch(error => toast.error(error.message))
             .finally(() => setGuardando(false))
     }
 
@@ -69,20 +65,16 @@ function Categories() {
         setMostrarForm(false)
         limpiarFormulario()
         setErrorForm('')
-        setMensajeOk('')
     }
 
     // Baja y reactivacion: el mismo PUT de la edicion cambiando "active".
     // El slice saca la categoria de la lista y trae el mensaje de error que
     // corresponda (409 al dar de baja = todavia tiene productos activos)
     function cambiarEstado(categoria, active, mensaje) {
-        setMensajeOk('')
-        setErrorAccion('')
-
         dispatch(changeCategoryStatus({ categoria, active }))
             .unwrap()
-            .then(() => setMensajeOk(mensaje))
-            .catch(error => setErrorAccion(error.message))
+            .then(() => toast.success(mensaje))
+            .catch(error => toast.error(error.message))
     }
 
     function handleReactivar(categoria) {
@@ -117,7 +109,6 @@ function Categories() {
                     )}
                 </div>
             </div>
-            {mensajeOk && <p className="mensaje-ok">{mensajeOk}</p>}
             {error && <p className="mensaje-error">{error}</p>}
 
             {mostrarForm && (

@@ -5,15 +5,14 @@ import { useDispatch, useSelector } from 'react-redux'
 import { fetchProductById } from '../redux/productSlice'
 import { useAgregarAlCarrito } from '../hooks/useAgregarAlCarrito'
 import { precio } from '../utils/precio'
+import { toast } from 'react-toastify'
 
 // Muestra todos los datos de un producto, que lo pide al backend por su id
 function ProductDetail() {
     const { id } = useParams()
     const dispatch = useDispatch()
-    const [mensaje, setMensaje] = useState('')
     const [agregando, setAgregado] = useState(false)
     const [cantidad, setCantidad] = useState(1)
-    const [esError, setEsError] = useState(false)
     const agregar = useAgregarAlCarrito()
 
     // Si se llego desde el catalogo o el inicio, el producto ya esta en el store
@@ -39,18 +38,13 @@ function ProductDetail() {
     // cambia solo sin volver a pedir el carrito.
     // Si no hay sesion, el hook manda al login con un aviso
     function handleAgregar(){
-        setMensaje('')
         setAgregado(true)
         agregar(producto.id, cantidad)
             .then((agregado) => {
                 if (!agregado) return
-                setEsError(false)
-                setMensaje('Agregado al carrito.')
+                toast.success(<span>Agregado al carrito. <Link to="/carrito">Ver el carrito</Link></span>)
             })
-            .catch(error => {
-                setEsError(true)
-                setMensaje(error.message)
-            })
+            .catch(error => toast.error(error.message))
             .finally(() => setAgregado(false))
     }
 
@@ -119,12 +113,6 @@ function ProductDetail() {
                             {agregando ? 'Agregando...' : 'Agregar al carrito'}
                         </button>
                     </div>
-
-                    {mensaje && (
-                        <p className={esError ? 'mensaje-error' : 'mensaje-ok'}>
-                            {mensaje} {!esError && <Link to="/carrito">Ver el carrito</Link>}
-                        </p>
-                    )}
 
                     <hr className="detalle-separador" />
 
