@@ -39,6 +39,7 @@ function Register() {
             address: address.trim()
         }))
             .unwrap()
+            .then(() => toast.success('Cuenta creada. ¡Bienvenido!'))
             .catch(error => toast.error(error.message))
     }
 
@@ -46,7 +47,7 @@ function Register() {
     if (logueado) {
         return volverA
             ? <Navigate to={volverA} replace />
-            : <Navigate to="/" replace state={{ sesionIniciada: true }} />;
+            : <Navigate to="/catalogo" replace />;
     }
 
     return (

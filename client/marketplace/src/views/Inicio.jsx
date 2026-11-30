@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { fetchAllProducts } from '../redux/productSlice'
 import { fetchCategories } from '../redux/categorySlice'
@@ -50,8 +50,6 @@ function FilaCategoria({ categoria, productos }) {
 // Pagina de inicio: portada, lo que ofrece el local y una fila por categoria
 function Inicio() {
     const dispatch = useDispatch()
-    const location = useLocation()
-    const sesionIniciada = location.state?.sesionIniciada === true
 
     const { todos, todosCargado, todosLoading } = useSelector((state) => state.products)
     const { items: categorias, cargado: categoriasCargadas } = useSelector((state) => state.categories)
@@ -84,8 +82,6 @@ function Inicio() {
 
     return (
         <div className="inicio">
-            {sesionIniciada && <p className="mensaje-ok aviso">Sesión iniciada. ¡Bienvenido!</p>}
-
             <section className="portada">
                 <div className="portada-texto">
                     <h1>Vinos, cervezas y destilados, elegidos uno por uno.</h1>

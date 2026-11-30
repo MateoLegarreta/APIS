@@ -2,7 +2,21 @@ import { useState, useEffect } from 'react'
 import { Navigate, Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { login, limpiarError } from '../redux/userSlice'
-import { toast } from 'react-toastify'
+import { toast, Zoom } from 'react-toastify'
+import { IconoCheck } from '../components/Iconos'
+
+// Contenido del cartel de bienvenida que se muestra en el centro al iniciar sesion.
+// Los estilos estan en App.css (clases bienvenida-...)
+function Bienvenida() {
+    return (
+        <div className="bienvenida">
+            <span className="bienvenida-icono"><IconoCheck tamanio={34} /></span>
+            <p className="bienvenida-titulo">¡Sesión iniciada!</p>
+            <span className="bienvenida-linea" />
+            <p className="bienvenida-texto">Bienvenido a La Bodega</p>
+        </div>
+    )
+}
 
 function Login() {
     const [email, setEmail] = useState('');
@@ -23,20 +37,29 @@ function Login() {
     }, [dispatch])
 
     // Pide el token al backend. Si las credenciales estan bien, el slice lo
-    // guarda y la pantalla se redirige sola al catalogo. Si fallan, se avisa con
-    // un toast desde la promesa (asi no reaparece un error viejo del store)
+    // guarda y la pantalla se redirige sola al catalogo. Se avisa con un toast
+    // desde la promesa (asi no reaparece un error viejo del store): el de exito
+    // sale en el centro de la pantalla y el de error arriba a la derecha
     function handleLogin() {
         dispatch(login({ email: email.trim(), password }))
             .unwrap()
+            .then(() => toast.success(<Bienvenida />, {
+                position: 'top-center',     // unico toast al centro: los demas salen arriba a la derecha
+                autoClose: 2500,
+                transition: Zoom,           // aparece agrandandose en vez de caer desde arriba
+                icon: false,                // el icono propio va dentro del cartel
+                closeButton: false,
+                className: 'toast-bienvenida',
+            }))
             .catch(error => toast.error(error.message))
     }
 
     // Con sesion iniciada no se muestra el formulario: vuelve a donde estaba
-    // o, si entro directo al login, al inicio
+    // o, si entro directo al login, va al catalogo
     if (logueado) {
         return volverA
             ? <Navigate to={volverA} replace />
-            : <Navigate to="/" replace state={{ sesionIniciada: true }} />;
+            : <Navigate to="/catalogo" replace />;
     }
 
     return (

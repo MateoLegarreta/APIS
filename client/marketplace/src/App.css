@@ -1581,11 +1581,131 @@ textarea:focus {
   color: var(--tinta);
 }
 
-.inicio > .aviso {
-  margin-bottom: 1.25rem;
-}
-
 /* "Vaciar carrito" es un boton: sin width no se centra como el resto */
 .resumen .resumen-volver {
   width: 100%;
+}
+
+/* ---------- Cartel de bienvenida del login (toast) ----------
+   Es el unico toast con position 'top-center': estas reglas del contenedor lo
+   bajan al medio de la pantalla sin afectar a los demas (arriba a la derecha).
+   Se usa !important porque la libreria define su propio top y transform */
+.Toastify__toast-container--top-center {
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+/* En el celular la libreria estira el contenedor a todo el ancho: ahi
+   alcanza con centrarlo en vertical */
+@media only screen and (max-width: 480px) {
+  .Toastify__toast-container--top-center {
+    transform: translateY(-50%) !important;
+  }
+}
+
+/* La tarjeta: verde de la casa, con un borde fino cobre */
+.Toastify__toast.toast-bienvenida {
+  width: min(92vw, 380px);
+  padding: 2.1rem 1.75rem 2.3rem;
+  border-radius: var(--radio-grande);
+  background: var(--verde);
+  color: var(--crema);
+  box-shadow: 0 28px 80px rgba(21, 42, 31, 0.5), 0 0 0 1px rgba(192, 120, 60, 0.45);
+  font-family: var(--sans);
+  cursor: default;
+  overflow: hidden;
+  /* Con esto la barra de tiempo de abajo sigue la curva de la tarjeta */
+  --toastify-toast-bd-radius: var(--radio-grande);
+}
+
+.toast-bienvenida .Toastify__toast-body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.bienvenida {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: center;
+}
+
+/* Circulo cobre con un tilde que se dibuja solo */
+.bienvenida-icono {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--cobre);
+  color: var(--crema);
+  box-shadow: 0 0 0 9px rgba(192, 120, 60, 0.22);
+  animation: bienvenida-pop 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.bienvenida-icono svg {
+  stroke-width: 2.4;
+}
+
+.bienvenida-icono path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: bienvenida-trazo 0.45s 0.3s ease-out forwards;
+}
+
+.bienvenida-titulo {
+  margin: 0.4rem 0 0;
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--crema);
+}
+
+.bienvenida-linea {
+  width: 40px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cobre);
+}
+
+.bienvenida-texto {
+  margin: 0;
+  font-size: 1rem;
+  color: rgba(243, 238, 226, 0.82);
+}
+
+/* La barra de tiempo va en cobre, con un fondo tenue para el tramo que ya paso */
+.toast-bienvenida .Toastify__progress-bar--wrp {
+  height: 4px;
+}
+
+.toast-bienvenida .Toastify__progress-bar--bg {
+  background: rgba(243, 238, 226, 0.15) !important;
+  opacity: 1 !important;
+}
+
+.toast-bienvenida .Toastify__progress-bar:not(.Toastify__progress-bar--bg) {
+  background: var(--cobre) !important;
+  opacity: 1 !important;
+}
+
+@keyframes bienvenida-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes bienvenida-trazo {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bienvenida-icono,
+  .bienvenida-icono path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
