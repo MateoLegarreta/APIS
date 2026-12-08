@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import Foto from './Foto'
 import { IconoCarrito, IconoCheck } from './Iconos'
@@ -12,6 +13,8 @@ const CardProduct = ({ producto }) => {
     const tieneDescuento = producto.discountPercentage > 0
     const hayStock = producto.stock > 0
     const agregar = useAgregarAlCarrito()
+    // El admin no compra, asi que no ve el boton de agregar
+    const esAdmin = useSelector((state) => state.user.rol === 'ADMIN')
 
     // 'listo' muestra un check un momento despues de agregar
     const [estado, setEstado] = useState('')
@@ -59,14 +62,16 @@ const CardProduct = ({ producto }) => {
                     {!hayStock && <p className="sin-stock">Sin stock</p>}
                 </div>
 
-                <button
-                    type="button"
-                    className={'card-agregar' + (estado === 'listo' ? ' listo' : '')}
-                    onClick={handleAgregar}
-                    disabled={!hayStock || estado === 'agregando'}
-                    aria-label={estado === 'listo' ? 'Agregado al carrito' : 'Agregar ' + producto.name + ' al carrito'}>
-                    {estado === 'listo' ? <IconoCheck tamanio={20} /> : <IconoCarrito tamanio={20} />}
-                </button>
+                {!esAdmin && (
+                    <button
+                        type="button"
+                        className={'card-agregar' + (estado === 'listo' ? ' listo' : '')}
+                        onClick={handleAgregar}
+                        disabled={!hayStock || estado === 'agregando'}
+                        aria-label={estado === 'listo' ? 'Agregado al carrito' : 'Agregar ' + producto.name + ' al carrito'}>
+                        {estado === 'listo' ? <IconoCheck tamanio={20} /> : <IconoCarrito tamanio={20} />}
+                    </button>
+                )}
             </div>
 
         </article>

@@ -10,6 +10,8 @@ import { toast } from 'react-toastify'
 // Muestra todos los datos de un producto, que lo pide al backend por su id
 function ProductDetail() {
     const { id } = useParams()
+    // El admin no compra: ve el producto pero no los controles de compra
+    const esAdmin = useSelector((state) => state.user.rol === 'ADMIN')
     const dispatch = useDispatch()
     const [agregando, setAgregado] = useState(false)
     const [cantidad, setCantidad] = useState(1)
@@ -87,32 +89,38 @@ function ProductDetail() {
 
                     <p className="detalle-precio">{precio(producto.finalPrice)}</p>
 
-                    <div className="detalle-acciones">
-                        <div className="cantidad">
-                            {/* No baja de 1: el backend rechaza una cantidad de 0 con un 400 */}
+                    {esAdmin ? (
+                        <p className="mensaje-vacio">
+                            Como administrador no esta habilitada la compra.
+                        </p>
+                    ) : (
+                        <div className="detalle-acciones">
+                            <div className="cantidad">
+                                {/* No baja de 1: el backend rechaza una cantidad de 0 con un 400 */}
+                                <button
+                                    type="button"
+                                    onClick={() => setCantidad(cantidad - 1)}
+                                    disabled={cantidad <= 1}>
+                                    −
+                                </button>
+                                <span>{cantidad}</span>
+                                {/* Ni pasa del stock, asi no se manda un pedido que va a dar 409 */}
+                                <button
+                                    type="button"
+                                    onClick={() => setCantidad(cantidad + 1)}
+                                    disabled={cantidad >= producto.stock}>
+                                    +
+                                </button>
+                            </div>
+
                             <button
-                                type="button"
-                                onClick={() => setCantidad(cantidad - 1)}
-                                disabled={cantidad <= 1}>
-                                −
-                            </button>
-                            <span>{cantidad}</span>
-                            {/* Ni pasa del stock, asi no se manda un pedido que va a dar 409 */}
-                            <button
-                                type="button"
-                                onClick={() => setCantidad(cantidad + 1)}
-                                disabled={cantidad >= producto.stock}>
-                                +
+                                className="boton"
+                                onClick={handleAgregar}
+                                disabled={agregando || !hayStock}>
+                                {agregando ? 'Agregando...' : 'Agregar al carrito'}
                             </button>
                         </div>
-
-                        <button
-                            className="boton"
-                            onClick={handleAgregar}
-                            disabled={agregando || !hayStock}>
-                            {agregando ? 'Agregando...' : 'Agregar al carrito'}
-                        </button>
-                    </div>
+                    )}
 
                     <hr className="detalle-separador" />
 

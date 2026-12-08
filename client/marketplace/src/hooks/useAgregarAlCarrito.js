@@ -12,6 +12,7 @@ export function useAgregarAlCarrito() {
     const navigate = useNavigate()
     const location = useLocation()
     const logueado = useSelector((state) => state.user.token !== null)
+    const esAdmin = useSelector((state) => state.user.rol === 'ADMIN')
 
     // Devuelve una promesa: la pantalla decide que mostrar si sale bien o mal.
     // Si no hay sesion devuelve false y no hace el pedido
@@ -26,6 +27,12 @@ export function useAgregarAlCarrito() {
             })
             return Promise.resolve(false)
         }
+
+        // El admin no compra: administra. La barra no le muestra el carrito, asi
+        // que si pudiera agregar le quedarian productos en un carrito que no puede
+        // ver. Las pantallas ya le esconden el boton; esto es el respaldo
+        if (esAdmin) return Promise.resolve(false)
+
         return dispatch(addToCart({ productId, quantity })).unwrap().then(() => true)
     }
 }
