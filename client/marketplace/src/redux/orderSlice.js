@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
-import { conToken, errorAMensaje } from './helpers'
+import { conToken } from './helpers'
 import { logout } from './userSlice'
 import { checkout } from './cartSlice'
 
@@ -8,32 +8,20 @@ const URL = '/orders'
 
 // "Mis pedidos" del usuario logueado
 export const fetchOrders = createAsyncThunk('orders/fetchOrders', async (_, { getState }) => {
-    try {
-        const { data } = await axios.get(URL, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(URL, conToken(getState))
+    return data
 })
 
 // Un pedido suelto. Solo se usa si no esta ya en "mis pedidos" ni en las ventas
 export const fetchOrderById = createAsyncThunk('orders/fetchOrderById', async (id, { getState }) => {
-    try {
-        const { data } = await axios.get(`${URL}/${id}`, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, { 404: 'Ese pedido no existe' })
-    }
+    const { data } = await axios.get(`${URL}/${id}`, conToken(getState))
+    return data
 })
 
 // Todas las ventas del local (solo admin)
 export const fetchAllOrders = createAsyncThunk('orders/fetchAllOrders', async (_, { getState }) => {
-    try {
-        const { data } = await axios.get(`${URL}/all`, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(`${URL}/all`, conToken(getState))
+    return data
 })
 
 const estadoInicial = {

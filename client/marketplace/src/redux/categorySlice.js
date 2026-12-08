@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
-import { conToken, errorAMensaje } from './helpers'
+import { conToken, conMensaje } from './helpers'
 
 const URL = '/categories'
 
@@ -14,27 +14,16 @@ export const fetchCategories = createAsyncThunk('categories/fetchCategories', as
 // ---------- Panel de admin ----------
 
 export const fetchAdminCategories = createAsyncThunk('categories/fetchAdminCategories', async (inactivas, { getState }) => {
-    try {
-        const { data } = await axios.get(inactivas ? `${URL}/inactive` : URL, conToken(getState))
-        return data.content
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(inactivas ? `${URL}/inactive` : URL, conToken(getState))
+    return data.content
 })
 
 // Alta (POST) o edicion (PUT si viene id)
 export const saveCategory = createAsyncThunk('categories/saveCategory', async ({ id, description }, { getState }) => {
-    try {
-        const { data } = id
-            ? await axios.put(`${URL}/${id}`, { description }, conToken(getState))
-            : await axios.post(URL, { description }, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, {
-            400: 'Ya existe una categoria con esa descripcion',
-            404: 'Esa categoria ya no existe',
-        })
-    }
+    const { data } = id
+        ? await axios.put(`${URL}/${id}`, { description }, conToken(getState))
+        : await axios.post(URL, { description }, conToken(getState))
+    return data
 })
 
 // Baja o reactivacion: el mismo PUT cambiando "active"
@@ -43,9 +32,11 @@ export const changeCategoryStatus = createAsyncThunk('categories/changeCategoryS
         await axios.put(`${URL}/${categoria.id}`, { description: categoria.description, active }, conToken(getState))
         return categoria.id
     } catch (error) {
-        throw errorAMensaje(error, active
-            ? { 400: 'No se pudo reactivar: ya existe otra categoria con esa descripcion', 404: 'Esa categoria ya no existe' }
-            : { 409: 'No se puede dar de baja: la categoria todavia tiene productos activos', 404: 'Esa categoria ya no existe' })
+        // Al reactivar, el mensaje del backend dice "la que se intenta agregar",
+        // que no corresponde: no se esta agregando nada
+        throw conMensaje(error, active
+            ? { 400: 'No se pudo reactivar: ya existe otra categoria con esa descripcion' }
+            : {})
     }
 })
 

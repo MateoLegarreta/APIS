@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
-import { conToken, errorAMensaje } from './helpers'
+import { conToken, conMensaje } from './helpers'
 
 const URL = '/products'
 
@@ -28,12 +28,8 @@ export const fetchAllProducts = createAsyncThunk('products/fetchAllProducts', as
 // Pide un solo producto. Solo se usa cuando no esta ya en la lista
 // (por ejemplo si se entra directo a /producto/5 o se refresca la pagina)
 export const fetchProductById = createAsyncThunk('products/fetchProductById', async (id) => {
-    try {
-        const { data } = await axios.get(`${URL}/${id}`)
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, { 404: 'El producto no existe' })
-    }
+    const { data } = await axios.get(`${URL}/${id}`)
+    return data
 })
 
 // ---------- Fotos ----------
@@ -61,34 +57,26 @@ export const fetchImage = createAsyncThunk(
 
 // La lista completa (sin paginar) de activos o de dados de baja
 export const fetchAdminProducts = createAsyncThunk('products/fetchAdminProducts', async (inactivos, { getState }) => {
-    try {
-        const { data } = await axios.get(inactivos ? `${URL}/inactive` : URL, conToken(getState))
-        return data.content
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(inactivos ? `${URL}/inactive` : URL, conToken(getState))
+    return data.content
 })
 
 // Alta o edicion. Son dos pedidos: primero se sube la foto (si se eligio una)
 // y con el id que devuelve se manda el producto. POST si es nuevo, PUT si tiene id
 export const saveProduct = createAsyncThunk('products/saveProduct', async ({ id, datos, archivo }, { getState }) => {
-    try {
-        let imageId = datos.imageId
-        if (archivo) {
-            const formData = new FormData()
-            formData.append('file', archivo)
-            const { data } = await axios.post('/images', formData, conToken(getState))
-            imageId = data.id
-        }
-
-        const producto = { ...datos, imageId }
-        const { data } = id
-            ? await axios.put(`${URL}/${id}`, producto, conToken(getState))
-            : await axios.post(URL, producto, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
+    let imageId = datos.imageId
+    if (archivo) {
+        const formData = new FormData()
+        formData.append('file', archivo)
+        const { data } = await axios.post('/images', formData, conToken(getState))
+        imageId = data.id
     }
+
+    const producto = { ...datos, imageId }
+    const { data } = id
+        ? await axios.put(`${URL}/${id}`, producto, conToken(getState))
+        : await axios.post(URL, producto, conToken(getState))
+    return data
 })
 
 // Baja y reactivacion son el mismo PUT, cambiando solo "active".
@@ -107,7 +95,9 @@ export const changeProductStatus = createAsyncThunk('products/changeProductStatu
         return producto.id
     } catch (error) {
         // Al reactivar, el 404 significa que la categoria del producto esta dada de baja
-        throw errorAMensaje(error, active
+        // El backend tira CategoryNotFoundException, que no le dice al admin
+        // que tiene que hacer. Solo pasa al reactivar
+        throw conMensaje(error, active
             ? { 404: 'No se pudo reactivar: la categoria del producto esta dada de baja. Reactivala primero en Admin categorias' }
             : {})
     }

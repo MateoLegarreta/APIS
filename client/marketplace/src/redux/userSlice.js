@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
-import { conToken, errorAMensaje } from './helpers'
+import { conToken, conMensaje } from './helpers'
 
 
 const URL_AUTH = '/api/v1/auth'
@@ -18,56 +18,41 @@ export const login = createAsyncThunk('user/login', async ({ email, password }) 
         const { data } = await axios.post(`${URL_AUTH}/authenticate`, { email, password })
         return data
     } catch (error) {
-        throw errorAMensaje(error, { 403: 'Usuario o contraseña incorrectos' })
+        // Aca el 403 no es sesion vencida: son credenciales incorrectas
+        throw conMensaje(error, { 403: 'Usuario o contraseña incorrectos' })
     }
 })
 
 // Crea la cuenta. El back devuelve un token igual que el login,
 // asi que el usuario queda con la sesion iniciada
 export const register = createAsyncThunk('user/register', async (datos) => {
-    try {
-        const { data } = await axios.post(`${URL_AUTH}/register`, datos)
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, { 400: 'Ya existe un usuario con ese email' })
-    }
+    const { data } = await axios.post(`${URL_AUTH}/register`, datos)
+    return data
 })
 
 // Los datos del usuario logueado (nombre, direccion, etc.)
 export const fetchPerfil = createAsyncThunk('user/fetchPerfil', async (_, { getState }) => {
-    try {
-        const { data } = await axios.get(`${URL}/me`, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(`${URL}/me`, conToken(getState))
+    return data
 })
 
 // ---------- Panel de admin ----------
 
 // Todos los usuarios, activos y dados de baja (solo admin)
 export const fetchUsers = createAsyncThunk('user/fetchUsers', async (_, { getState }) => {
-    try {
-        const { data } = await axios.get(URL, conToken(getState))
-        return data.content
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(URL, conToken(getState))
+    return data.content
 })
 
 // Da de baja o reactiva: manda el PUT con el "active" invertido
 export const changeUserStatus = createAsyncThunk('user/changeUserStatus', async (usuario, { getState }) => {
-    try {
-        const { data } = await axios.put(`${URL}/${usuario.id}`, {
-            email: usuario.email,
-            name: usuario.name,
-            surname: usuario.surname,
-            active: !usuario.active,
-        }, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.put(`${URL}/${usuario.id}`, {
+        email: usuario.email,
+        name: usuario.name,
+        surname: usuario.surname,
+        active: !usuario.active,
+    }, conToken(getState))
+    return data
 })
 
 const userSlice = createSlice({

@@ -1,62 +1,36 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
-import { conToken, errorAMensaje } from './helpers'
+import { conToken, conMensaje } from './helpers'
 import { logout } from './userSlice'
 
 const URL = '/cart'
-
-// Que significa cada codigo cuando se cambia una cantidad
-const ERRORES_CANTIDAD = {
-    409: 'No hay stock suficiente para esa cantidad',
-    400: 'La cantidad indicada es invalida',
-}
 
 // El carrito se pide UNA vez (al iniciar sesion). Despues, cada accion
 // (agregar, cambiar, quitar) devuelve el carrito ya actualizado y con eso
 // se reemplaza el del store: no hace falta volver a pedirlo
 export const fetchCart = createAsyncThunk('cart/fetchCart', async (_, { getState }) => {
-    try {
-        const { data } = await axios.get(URL, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.get(URL, conToken(getState))
+    return data
 })
 
 export const addToCart = createAsyncThunk('cart/addToCart', async ({ productId, quantity }, { getState }) => {
-    try {
-        const { data } = await axios.post(`${URL}/items`, { productId, quantity }, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, ERRORES_CANTIDAD)
-    }
+    const { data } = await axios.post(`${URL}/items`, { productId, quantity }, conToken(getState))
+    return data
 })
 
 export const updateCartItem = createAsyncThunk('cart/updateCartItem', async ({ productId, quantity }, { getState }) => {
-    try {
-        const { data } = await axios.put(`${URL}/items/${productId}`, { quantity }, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error, ERRORES_CANTIDAD)
-    }
+    const { data } = await axios.put(`${URL}/items/${productId}`, { quantity }, conToken(getState))
+    return data
 })
 
 export const removeCartItem = createAsyncThunk('cart/removeCartItem', async (productId, { getState }) => {
-    try {
-        const { data } = await axios.delete(`${URL}/items/${productId}`, conToken(getState))
-        return data
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    const { data } = await axios.delete(`${URL}/items/${productId}`, conToken(getState))
+    return data
 })
 
 // Este endpoint no devuelve el carrito, solo un mensaje: el vaciado se hace a mano
 export const clearCart = createAsyncThunk('cart/clearCart', async (_, { getState }) => {
-    try {
-        await axios.delete(URL, conToken(getState))
-    } catch (error) {
-        throw errorAMensaje(error)
-    }
+    await axios.delete(URL, conToken(getState))
 })
 
 // Crea el pedido con lo que hay en el carrito. Devuelve el pedido nuevo.
@@ -66,10 +40,11 @@ export const checkout = createAsyncThunk('cart/checkout', async ({ deliveryMetho
         const { data } = await axios.post(`${URL}/checkout`, { deliveryMethod, address }, conToken(getState))
         return data
     } catch (error) {
-        throw errorAMensaje(error, {
+        // El 409 del backend habla de "la cantidad solicitada", que aplica al
+        // agregar un producto. Al confirmar la compra el problema es otro:
+        // algun producto del carrito se quedo sin stock mientras tanto
+        throw conMensaje(error, {
             409: 'Algun producto ya no tiene stock suficiente. Revisa las cantidades del carrito',
-            400: 'El carrito esta vacio',
-            422: 'Para el envío a domicilio hace falta una dirección',
         })
     }
 })
