@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import axios from 'axios'
 import { conToken, conMensaje } from './helpers'
+import { checkout } from './cartSlice'
 
 const URL = '/products'
 
@@ -223,6 +224,9 @@ const productSlice = createSlice({
                 state.adminItems = state.adminItems.filter((p) => p.id !== action.payload)
                 invalidarCatalogo(state)
             })
+            // Al comprar, el backend descuenta el stock. La copia que tenemos
+            // del catalogo quedo vieja: se marca para que se vuelva a pedir
+            .addCase(checkout.fulfilled, invalidarCatalogo)
     },
 })
 
